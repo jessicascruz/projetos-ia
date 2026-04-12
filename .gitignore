@@ -1,0 +1,11 @@
+# Flutter SDK
+flutter/
+flutter_linux_3.19.6-stable.tar.xz
+
+# Outros arquivos grandes
+*.tar.xz# Flutter SDK
+flutter/
+flutter_linux_3.19.6-stable.tar.xz
+
+# Outros arquivos grandes
+*.tar.xz

@@ -1,0 +1,8 @@
+> git push -u origin qa
+remote: error: Trace: 798021a94d666485e456f5932553a411b753d0c84757a4cab6ebdddd82e3a960        
+remote: error: See https://gh.io/lfs for more information.        
+remote: error: File flutter_linux_3.19.6-stable.tar.xz is 636.66 MB; this exceeds GitHub's file size limit of 100.00 MB        
+remote: error: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+To https://github.com/jessicascruz/projetos-ia
+ ! [remote rejected] qa -> qa (pre-receive hook declined)
+error: failed to push some refs to 'https://github.com/jessicascruz/projetos-ia'
