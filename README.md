@@ -1,3 +1,3 @@
 # projetos-ia
 
-- [`editor-imagens/`](editor-imagens/) — editor de imagens em camadas (estilo Canva) com remoção de fundo por IA, borracha e varinha mágica.
+- Editor de imagens em camadas: movido para o repositório próprio [jessicascruz/editor-imagens](https://github.com/jessicascruz/editor-imagens).
