@@ -78,11 +78,18 @@ export function addShape(type: 'rect' | 'ellipse') {
 // Referência ao Stage para exportação.
 export const stageRefs: { layer: Konva.Layer | null; overlay: Konva.Node[] } = { layer: null, overlay: [] };
 
-export function exportImage(format: 'png' | 'jpeg', scale: number) {
+/** Sugere fundo transparente quando o documento já é transparente ou alguma imagem teve pixels apagados. */
+export function shouldExportTransparent() {
+  const { doc, layers } = useEditor.getState();
+  return doc.transparent || layers.some((l) => l.type === 'image' && l.visible && l.canvas !== l.original);
+}
+
+export function exportImage(format: 'png' | 'jpeg', scale: number, transparent: boolean) {
   const { doc, zoom } = useEditor.getState();
   const layer = stageRefs.layer;
   if (!layer) return;
-  const hidden = stageRefs.overlay.filter((n) => n.visible());
+  const background = transparent && format === 'png' ? layer.findOne('.background') : undefined;
+  const hidden = [...stageRefs.overlay, ...(background ? [background] : [])].filter((n) => n.visible());
   hidden.forEach((n) => n.visible(false));
   const pos = layer.getAbsolutePosition();
   const rendered = layer.toCanvas({

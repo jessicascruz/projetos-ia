@@ -1,6 +1,6 @@
 import { Download, Maximize, Redo2, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
 import { useState } from 'react';
-import { exportImage } from '../lib/layers';
+import { exportImage, shouldExportTransparent } from '../lib/layers';
 import { useEditor } from '../store';
 
 export function TopBar() {
@@ -11,6 +11,7 @@ export function TopBar() {
   const [open, setOpen] = useState(false);
   const [format, setFormat] = useState<'png' | 'jpeg'>('png');
   const [scale, setScale] = useState(1);
+  const [transparent, setTransparent] = useState(false);
 
   const setZoom = (z: number) => set({ zoom: Math.min(8, Math.max(0.05, z)) });
   const fit = () => {
@@ -44,7 +45,13 @@ export function TopBar() {
         </button>
       </div>
       <div className="export-wrap">
-        <button className="primary-btn" onClick={() => setOpen((o) => !o)}>
+        <button
+          className="primary-btn"
+          onClick={() => {
+            if (!open) setTransparent(shouldExportTransparent());
+            setOpen((o) => !o);
+          }}
+        >
           <Download size={16} /> Baixar
         </button>
         {open && (
@@ -65,10 +72,22 @@ export function TopBar() {
                 <option value={3}>3×</option>
               </select>
             </label>
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={transparent && format === 'png'}
+                disabled={format !== 'png'}
+                onChange={(e) => setTransparent(e.target.checked)}
+              />
+              Fundo transparente
+            </label>
+            {format !== 'png' && transparent && (
+              <p className="hint">JPG não aceita transparência: o fundo sai branco. Escolha PNG.</p>
+            )}
             <button
               className="primary-btn full"
               onClick={() => {
-                exportImage(format, scale);
+                exportImage(format, scale, transparent);
                 setOpen(false);
               }}
             >
