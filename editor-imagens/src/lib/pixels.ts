@@ -103,26 +103,20 @@ export function magicErase(
   const r0 = d[seed], g0 = d[seed + 1], b0 = d[seed + 2];
   const maxDist = (tolerance / 100) * 441.7; // 441.7 = distância máxima em RGB
   const max2 = maxDist * maxDist;
-  // Faixa suave na borda da tolerância para não deixar serrilhado.
-  const soft2 = Math.pow(maxDist * 1.25 + 1, 2);
+  // Faixa estreita acima da tolerância, usada só na borda, para não deixar serrilhado.
+  const softDist = maxDist * 1.15 + 2;
+  const soft2 = softDist * softDist;
 
-  const alphaFor = (p: number): number => {
-    if (d[p + 3] === 0) return -1;
+  const dist2At = (p: number) => {
     const dr = d[p] - r0, dg = d[p + 1] - g0, db = d[p + 2] - b0;
-    const dist2 = dr * dr + dg * dg + db * db;
-    if (dist2 <= max2) return 0;
-    if (dist2 <= soft2) {
-      const t = (Math.sqrt(dist2) - maxDist) / (Math.sqrt(soft2) - maxDist);
-      return t; // fração da opacidade original a manter
-    }
-    return -1;
+    return dr * dr + dg * dg + db * db;
   };
+  const isCore = (i: number) => d[i * 4 + 3] > 0 && dist2At(i * 4) <= max2;
 
+  // 1) Marca os pixels a apagar por completo.
+  const mask = new Uint8Array(w * h);
   if (!contiguous) {
-    for (let p = 0; p < d.length; p += 4) {
-      const a = alphaFor(p);
-      if (a >= 0) d[p + 3] = Math.round(d[p + 3] * a);
-    }
+    for (let i = 0; i < w * h; i++) if (isCore(i)) mask[i] = 1;
   } else {
     const visited = new Uint8Array(w * h);
     const stack = new Int32Array(w * h);
@@ -131,11 +125,8 @@ export function magicErase(
     visited[sy * w + sx] = 1;
     while (top > 0) {
       const i = stack[--top];
-      const p = i * 4;
-      const a = alphaFor(p);
-      if (a < 0) continue;
-      d[p + 3] = Math.round(d[p + 3] * a);
-      if (a > 0) continue; // pixel de borda: não expande a partir dele
+      if (!isCore(i)) continue;
+      mask[i] = 1;
       const x = i % w;
       const y = (i - x) / w;
       if (x > 0 && !visited[i - 1]) { visited[i - 1] = 1; stack[top++] = i - 1; }
@@ -144,6 +135,24 @@ export function magicErase(
       if (y < h - 1 && !visited[i + w]) { visited[i + w] = 1; stack[top++] = i + w; }
     }
   }
+
+  // 2) Suaviza só a primeira linha de pixels encostada na área apagada
+  //    (nunca o interior do objeto).
+  for (let i = 0; i < w * h; i++) {
+    if (mask[i]) continue;
+    const x = i % w;
+    const touches =
+      (x > 0 && mask[i - 1]) || (x < w - 1 && mask[i + 1]) || (i >= w && mask[i - w]) || (i + w < w * h && mask[i + w]);
+    if (!touches) continue;
+    const p = i * 4;
+    const dist2 = dist2At(p);
+    if (dist2 <= soft2) {
+      const t = (Math.sqrt(dist2) - maxDist) / (softDist - maxDist);
+      d[p + 3] = Math.round(d[p + 3] * Math.min(1, Math.max(0.35, t)));
+    }
+  }
+  for (let i = 0; i < w * h; i++) if (mask[i]) d[i * 4 + 3] = 0;
+
   ctx.putImageData(img, 0, 0);
   return out;
 }

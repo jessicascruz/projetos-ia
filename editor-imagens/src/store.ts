@@ -49,7 +49,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   tool: 'select',
   brushSize: 40,
   brushHardness: 0.7,
-  wandTolerance: 25,
+  wandTolerance: 12,
   wandContiguous: true,
   zoom: 0.5,
   busy: null,

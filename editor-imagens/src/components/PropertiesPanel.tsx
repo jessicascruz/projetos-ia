@@ -215,7 +215,10 @@ function ImageProps({ layer }: { layer: ImageLayer }) {
               <span className="field-label">Só área conectada</span>
               <input type="checkbox" checked={wandContiguous} onChange={(e) => set({ wandContiguous: e.target.checked })} />
             </label>
-            <p className="muted small">Clique numa cor da imagem para apagar ela (ótimo para fundos lisos).</p>
+            <p className="muted small">
+              Clique numa cor do fundo para apagá-la. Se comer a borda do objeto, desfaça (Ctrl+Z) e diminua a
+              tolerância. Para fundos com degradê, clique em mais de um ponto com tolerância baixa.
+            </p>
           </>
         )}
         <div className="btn-grid">
